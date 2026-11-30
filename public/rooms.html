@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FixCall – Room History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --g900:#1B5E20; --g700:#2E7D32; --g500:#4CAF50;
+      --g200:#C8E6C9; --g100:#E8F5E9; --g50:#F4F8F4;
+      --white:#fff; --txt:#1A2B1A; --txt2:#5C7260; --txt3:#8FA990;
+      --red:#C62828; --amber:#F57F17;
+      --shadow:0 2px 10px rgba(27,94,32,.13);
+      --rad:14px; --rad-sm:9px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:16px}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Tamil',sans-serif;
+      background:#c8dfc8; color:var(--txt); min-height:100dvh;
+      display:flex; justify-content:center;
+    }
+    .frame{
+      width:100%; max-width:430px; background:var(--g50);
+      min-height:100dvh; display:flex; flex-direction:column;
+      box-shadow:0 0 0 1px rgba(0,0,0,.08),0 8px 48px rgba(0,0,0,.28);
+    }
+    @media(max-width:430px){body{background:var(--g50)}.frame{box-shadow:none}}
+
+    header{
+      background:var(--g900); color:#fff;
+      padding:11px 16px; display:flex; align-items:center; gap:12px;
+      position:sticky; top:0; z-index:100;
+      box-shadow:0 2px 10px rgba(0,0,0,.25);
+    }
+    .back-btn{
+      background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.3);
+      color:#fff; border-radius:20px; padding:6px 13px;
+      font-size:13px; font-weight:700; text-decoration:none;
+      transition:background .18s;
+    }
+    .back-btn:hover{background:rgba(255,255,255,.26)}
+    header h1{font-size:19px; font-weight:800; flex:1}
+    header p{font-size:12px; opacity:.7}
+
+    main{flex:1; padding:16px 16px 36px}
+
+    .filter-row{display:flex; gap:10px; margin-bottom:18px}
+    .filter-row select{
+      flex:1; border:2px solid var(--g200); border-radius:var(--rad-sm);
+      padding:9px 12px; font-size:15px; color:var(--txt);
+      background:var(--white); font-family:inherit;
+    }
+
+    .building-heading{
+      font-size:12px; font-weight:700; color:var(--txt2);
+      text-transform:uppercase; letter-spacing:.7px;
+      border-bottom:2px solid var(--g200); padding-bottom:5px;
+      margin:18px 0 10px;
+    }
+    .building-heading:first-child{margin-top:0}
+
+    .room-card{
+      background:var(--white); border-radius:var(--rad);
+      margin-bottom:10px; border:1px solid var(--g100);
+      box-shadow:var(--shadow); overflow:hidden;
+    }
+    .room-header{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:13px 16px; cursor:pointer;
+      transition:background .15s;
+    }
+    .room-header:hover{background:var(--g50)}
+    .room-title{font-size:16px; font-weight:800; color:var(--g900)}
+    .room-meta{font-size:13px; color:var(--txt2); margin-top:2px}
+    .room-badge{
+      background:var(--g100); color:var(--g700);
+      border-radius:20px; padding:3px 11px;
+      font-size:12px; font-weight:700; white-space:nowrap;
+    }
+    .room-chevron{font-size:14px; color:var(--txt3); transition:transform .2s; margin-left:6px}
+    .room-card.open .room-chevron{transform:rotate(180deg)}
+
+    .room-history{
+      display:none; border-top:1px solid var(--g100);
+    }
+    .room-card.open .room-history{display:block}
+
+    .history-entry{
+      padding:12px 16px; border-bottom:1px solid var(--g50);
+      display:grid; grid-template-columns:1fr auto; gap:4px 12px;
+    }
+    .history-entry:last-child{border-bottom:none}
+    .he-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+    .he-trade{font-size:14px; font-weight:700; color:var(--txt)}
+    .he-issue{font-size:13px; color:var(--txt2)}
+    .he-date{font-size:12px; color:var(--txt3); text-align:right; white-space:nowrap}
+    .he-details{
+      display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;
+      font-size:12px; color:var(--txt2); grid-column:1/-1;
+    }
+    .he-pill{
+      background:var(--g50); border:1px solid var(--g200);
+      border-radius:12px; padding:2px 10px;
+    }
+    .he-pill.appliance{background:#FFF8E1; border-color:#FFE082; color:#5D4037}
+    .he-pill.cost{background:#E8F5E9; border-color:var(--g200); color:var(--g700)}
+
+    .empty{
+      text-align:center; padding:60px 20px; color:var(--txt2);
+      font-size:15px; line-height:1.6;
+    }
+    .empty::before{content:'🏠'; display:block; font-size:48px; margin-bottom:14px}
+  </style>
+</head>
+<body>
+<div class="frame">
+
+  <header>
+    <a href="/" class="back-btn">← Back</a>
+    <div>
+      <h1>Room History</h1>
+      <p>Building → Room → Past jobs</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="filter-row">
+      <select id="filter-building">
+        <option value="">All Buildings</option>
+        <option value="Adyar">Adyar</option>
+        <option value="Velachery">Velachery</option>
+        <option value="Thoraipakkam">Thoraipakkam</option>
+      </select>
+    </div>
+    <div id="rooms-list"></div>
+  </main>
+
+</div>
+<script>
+const TRADE_ICONS = {
+  'AC mechanic':'❄️','Electrician':'⚡','Plumber':'🔧',
+  'Carpenter':'🪚','Housekeeping':'🧹','Security':'📡'
+};
+
+function fmt(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+let allHistory = [];
+
+async function load() {
+  try {
+    const r = await fetch('/api/rooms');
+    allHistory = await r.json();
+  } catch (_) { allHistory = []; }
+  render();
+}
+
+function render() {
+  const bld = document.getElementById('filter-building').value;
+  const list = bld ? allHistory.filter(e => e.building === bld) : allHistory;
+  const wrap = document.getElementById('rooms-list');
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty">No room history yet.<br>Mark a job done to record history.</div>';
+    return;
+  }
+
+  // Group: building → room → entries
+  const grouped = {};
+  list.forEach(e => {
+    const b = e.building || '—';
+    const r = e.room     || '—';
+    if (!grouped[b]) grouped[b] = {};
+    if (!grouped[b][r]) grouped[b][r] = [];
+    grouped[b][r].push(e);
+  });
+
+  wrap.innerHTML = '';
+
+  for (const [building, rooms] of Object.entries(grouped)) {
+    const bHead = document.createElement('div');
+    bHead.className = 'building-heading';
+    bHead.textContent = `🏢 ${building}`;
+    wrap.appendChild(bHead);
+
+    for (const [room, entries] of Object.entries(rooms)) {
+      entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const last = entries[0];
+      const trades = [...new Set(entries.map(e => TRADE_ICONS[e.trade] || '🔧'))].join(' ');
+
+      const card = document.createElement('div');
+      card.className = 'room-card';
+      card.innerHTML = `
+        <div class="room-header">
+          <div>
+            <div class="room-title">Room ${room} ${trades}</div>
+            <div class="room-meta">Last service: ${fmt(last.date)}${last.workerName ? ' · ' + last.workerName : ''}</div>
+          </div>
+          <div style="display:flex;align-items:center">
+            <span class="room-badge">${entries.length} job${entries.length > 1 ? 's' : ''}</span>
+            <span class="room-chevron">▼</span>
+          </div>
+        </div>
+        <div class="room-history">
+          ${entries.map(e => `
+            <div class="history-entry">
+              <div>
+                <div class="he-top">
+                  <span class="he-trade">${TRADE_ICONS[e.trade] || '🔧'} ${e.trade || '—'}</span>
+                  <span class="he-issue">${e.issueDesc || ''}</span>
+                </div>
+                <div class="he-details">
+                  ${e.workerName    ? `<span class="he-pill">👷 ${e.workerName}</span>` : ''}
+                  ${e.confirmedTime ? `<span class="he-pill">🕐 ${e.confirmedTime}</span>` : ''}
+                  ${e.cost          ? `<span class="he-pill cost">💰 ${e.cost}</span>` : ''}
+                  ${e.appliance     ? `<span class="he-pill appliance">🔖 ${e.appliance}</span>` : ''}
+                </div>
+              </div>
+              <div class="he-date">${fmt(e.date)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      card.querySelector('.room-header').addEventListener('click', () => {
+        card.classList.toggle('open');
+      });
+
+      wrap.appendChild(card);
+    }
+  }
+}
+
+document.getElementById('filter-building').addEventListener('change', render);
+load();
+</script>
+</body>
+</html>

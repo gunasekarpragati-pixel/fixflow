@@ -11,7 +11,10 @@ const DATA = {
     adyar: 'Adyar', adaya: 'Adyar', adaiyar: 'Adyar',
     velachery: 'Velachery', velacheri: 'Velachery', velachary: 'Velachery',
     thoraipakkam: 'Thoraipakkam', thorai: 'Thoraipakkam',
-    tpp: 'Thoraipakkam', thirupakkam: 'Thoraipakkam', thoraip: 'Thoraipakkam'
+    tpp: 'Thoraipakkam', thirupakkam: 'Thoraipakkam', thoraip: 'Thoraipakkam',
+    'அடையார்': 'Adyar',
+    'வேளச்சேரி': 'Velachery',
+    'துரைப்பாக்கம்': 'Thoraipakkam'
   },
 
   workers: [

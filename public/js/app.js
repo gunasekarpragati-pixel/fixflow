@@ -593,12 +593,44 @@ function jobCard(j, compact) {
   `;
   if (!compact) {
     const btn = card.querySelector('.btn-mark-done');
-    if (btn) btn.addEventListener('click', async () => {
-      await apiPatch(`/api/jobs/${j.id}`, { status: 'Done' });
-      loadJobs(); renderJobsList();
-    });
+    if (btn) btn.addEventListener('click', () => markDoneWithFollowup(j));
   }
   return card;
+}
+
+async function markDoneWithFollowup(job) {
+  await apiPatch(`/api/jobs/${job.id}`, { status: 'Done' });
+  loadJobs(); renderJobsList();
+
+  if (!job.building || !job.room) return;
+
+  const isTamil = currentLang === 'ta-IN';
+  const q = isTamil
+    ? 'என்ன brand, model?'
+    : 'What was the brand and model of the appliance?';
+
+  sm.stop(); sm.cancelSpeak();
+  sm.speak(q, isTamil ? 'ta-IN' : 'en-IN', () => {
+    sm.listen({
+      onFinal: async (t) => {
+        if (!t || !t.trim()) return;
+        await apiPost('/api/rooms', {
+          building:     job.building,
+          room:         job.room,
+          trade:        job.trade,
+          issueDesc:    job.issueDesc,
+          workerName:   job.workerName,
+          confirmedTime:job.confirmedTime,
+          cost:         job.price,
+          appliance:    t.trim(),
+          jobId:        job.id
+        });
+        sm.speak('Saved!', 'en-IN');
+      },
+      onNoSpeech: () => {},
+      onError:    () => {}
+    });
+  });
 }
 
 // ----------------------------------------------------------------

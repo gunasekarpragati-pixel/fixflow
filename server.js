@@ -162,6 +162,42 @@ function _pushSSE(callId, event) {
 }
 
 // ================================================================
+// ROOM HISTORY
+// ================================================================
+const roomHistory = [];
+let nextHistoryId = 1;
+
+app.post('/api/rooms', (req, res) => {
+  const entry = {
+    id:           nextHistoryId++,
+    building:     req.body.building     || null,
+    room:         req.body.room         || null,
+    trade:        req.body.trade        || null,
+    issueDesc:    req.body.issueDesc    || null,
+    workerName:   req.body.workerName   || null,
+    confirmedTime:req.body.confirmedTime|| null,
+    cost:         req.body.cost         || null,
+    appliance:    req.body.appliance    || null,
+    jobId:        req.body.jobId        || null,
+    date:         new Date().toISOString()
+  };
+  roomHistory.push(entry);
+  res.json(entry);
+});
+
+app.get('/api/rooms', (req, res) => {
+  res.json(roomHistory);
+});
+
+app.get('/api/rooms/:building/:room', (req, res) => {
+  const history = roomHistory.filter(e =>
+    e.building === req.params.building &&
+    String(e.room) === String(req.params.room)
+  );
+  res.json(history);
+});
+
+// ================================================================
 // PAGES
 // ================================================================
 app.get('/tradesman', (req, res) => {
@@ -170,6 +206,10 @@ app.get('/tradesman', (req, res) => {
 
 app.get('/team-phones', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'team-phones.html'));
+});
+
+app.get('/rooms', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rooms.html'));
 });
 
 // Static files last

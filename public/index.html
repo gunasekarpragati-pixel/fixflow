@@ -4,28 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FixCall – Maintenance Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<div class="phone-frame">
 
 <!-- ============================================================
      HEADER
 ============================================================ -->
 <header class="app-header">
   <div class="logo">
-    <span class="logo-mark">🔧</span>
-    <span class="logo-name">FixCall</span>
+    <div class="logo-icon-bg">🔧</div>
+    <div class="logo-text-wrap">
+      <span class="logo-name">FixCall</span>
+      <span class="logo-tag">Repairs, by voice</span>
+    </div>
   </div>
   <div class="header-right">
+    <span class="header-greeting">Vanakkam, Mr.&nbsp;Gunasekar</span>
     <button id="lang-toggle" class="pill-btn" title="Toggle language">EN</button>
     <button id="jobs-nav-btn" class="pill-btn">Jobs</button>
+    <a href="/rooms" class="pill-btn" style="text-decoration:none">🏠</a>
   </div>
 </header>
 
-<!-- AI banner (shown when no AI key is set) -->
+<!-- AI banner -->
 <div id="ai-banner" class="ai-banner" style="display:none">
-  AI key not set, using built-in parser
+  AI key not set — using built-in parser
 </div>
+
+<!-- Progress stepper (shown on listen / confirm / calling / confirmed) -->
+<nav id="progress-stepper" class="stepper" aria-label="Progress" style="display:none">
+  <div class="step" data-step="speak">
+    <div class="step-dot"></div>
+    <span class="step-label">Speak</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" data-step="confirm">
+    <div class="step-dot"></div>
+    <span class="step-label">Confirm</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" data-step="calling">
+    <div class="step-dot"></div>
+    <span class="step-label">Calling</span>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" data-step="booked">
+    <div class="step-dot"></div>
+    <span class="step-label">Booked</span>
+  </div>
+</nav>
 
 <!-- ============================================================
      SCREEN: HOME
@@ -33,8 +66,10 @@
 <section id="screen-home" class="screen active">
   <div class="home-wrap">
 
-    <h1 class="home-title">Tap and tell me what needs fixing</h1>
-    <p class="home-sub">பழுது ஏதாவது சொல்லுங்க</p>
+    <div class="home-hero">
+      <h1 class="home-title">What needs fixing today?</h1>
+      <p class="home-sub">பழுது ஏதாவது சொல்லுங்க</p>
+    </div>
 
     <button id="mic-btn" class="mic-btn" aria-label="Start voice input">
       <span class="mic-emoji">🎤</span>
@@ -43,18 +78,18 @@
       <span class="ripple r3"></span>
     </button>
 
-    <!-- Speech not supported notice + fallback input -->
+    <p class="mic-hint">Tap and speak</p>
+
     <div id="no-speech-notice" class="fallback-box" style="display:none">
       <p class="fallback-note">
         Voice not available in this browser.<br>
         <strong>Use Chrome</strong> for the best experience.
       </p>
       <textarea id="fallback-input" rows="3"
-        placeholder="Type your request, e.g. Adyar room 14 AC not cooling"></textarea>
+        placeholder="e.g. Adyar room 14 AC not cooling"></textarea>
       <button id="fallback-submit" class="btn-primary">Submit</button>
     </div>
 
-    <!-- Today's jobs -->
     <div class="today-jobs-wrap">
       <h2 class="section-title">
         Today's Jobs
@@ -81,11 +116,9 @@
 
     <p id="listen-status" class="listen-status">Listening…</p>
 
-    <!-- Live transcript card -->
     <div class="transcript-card">
       <p id="live-transcript" class="live-text" aria-live="polite"></p>
 
-      <!-- Editable area (hidden by default) -->
       <div id="transcript-edit-area" style="display:none" class="edit-area">
         <textarea id="transcript-textarea" rows="3"></textarea>
         <button id="transcript-edit-save" class="btn-small">Use this text</button>
@@ -94,7 +127,6 @@
       <button id="edit-transcript-btn" class="btn-link">Edit transcript</button>
     </div>
 
-    <!-- Noise fallback (shown after 2 failures) -->
     <div id="noise-fallback" class="fallback-box" style="display:none">
       <p id="noise-fallback-label">Sorry, it's a bit noisy. Type your request:</p>
       <textarea id="noise-input" rows="3"
@@ -118,48 +150,56 @@
       <span class="ta-label">உறுதிப்படுத்து</span>
     </h2>
 
-    <!-- Fuzzy-match notice -->
     <div id="fuzzy-notice" class="fuzzy-notice" style="display:none"></div>
 
-    <!-- Parsed job summary card -->
     <div class="job-summary-card">
       <div class="jsc-row" id="c-row-building">
-        <span class="jsc-label">Building <span class="ta-label">கட்டிடம்</span></span>
+        <span class="jsc-label"><span class="row-icon">🏢</span> Building <span class="ta-label">கட்டிடம்</span></span>
         <span id="c-building" class="jsc-val">—</span>
       </div>
       <div class="jsc-row">
-        <span class="jsc-label">Room <span class="ta-label">அறை</span></span>
+        <span class="jsc-label"><span class="row-icon">🚪</span> Room <span class="ta-label">அறை</span></span>
         <span id="c-room" class="jsc-val">—</span>
       </div>
       <div class="jsc-row">
-        <span class="jsc-label">Issue <span class="ta-label">பழுது</span></span>
+        <span class="jsc-label"><span class="row-icon">⚠️</span> Issue <span class="ta-label">பழுது</span></span>
         <span id="c-issue" class="jsc-val">—</span>
       </div>
       <div class="jsc-row">
-        <span class="jsc-label">Trade <span class="ta-label">தொழில்</span></span>
+        <span class="jsc-label"><span class="row-icon">🛠️</span> Trade <span class="ta-label">தொழில்</span></span>
         <span id="c-trade" class="jsc-val">—</span>
       </div>
       <div class="jsc-row">
-        <span class="jsc-label">When <span class="ta-label">எப்போ</span></span>
+        <span class="jsc-label"><span class="row-icon">🕐</span> When <span class="ta-label">எப்போ</span></span>
         <span id="c-time" class="jsc-val">—</span>
       </div>
       <div class="jsc-row" id="c-urgency-row" style="display:none">
-        <span class="jsc-label">Priority</span>
-        <span class="urgent-pill">🔴 URGENT</span>
+        <span class="jsc-label"><span class="row-icon">🔴</span> Priority</span>
+        <span class="urgent-pill">URGENT</span>
       </div>
       <div class="jsc-row">
-        <span class="jsc-label">Technician <span class="ta-label">ஆள்</span></span>
-        <span id="c-worker" class="jsc-val">—</span>
+        <span class="jsc-label"><span class="row-icon">👤</span> Technician <span class="ta-label">ஆள்</span></span>
+        <div class="worker-display">
+          <!-- app.js sets textContent here; hidden visually -->
+          <span id="c-worker" class="c-worker-src">—</span>
+          <!-- Visual chip populated by enhancement script -->
+          <div id="worker-chip" class="worker-chip" style="display:none">
+            <div class="worker-av" id="worker-chip-av">?</div>
+            <div class="worker-chip-info">
+              <span class="worker-chip-name" id="worker-chip-name"></span>
+              <span class="worker-chip-trade" id="worker-chip-trade"></span>
+            </div>
+          </div>
+          <span id="worker-no-match" class="jsc-val jsc-muted" style="display:none"></span>
+        </div>
       </div>
     </div>
 
-    <!-- Missing-info chips -->
     <div id="missing-info" class="missing-box" style="display:none">
       <p id="missing-question" class="missing-q"></p>
       <div id="missing-chips" class="chips-row"></div>
     </div>
 
-    <!-- Confirm buttons -->
     <div id="confirm-buttons" class="confirm-btns">
       <button id="btn-yes-call" class="btn-primary">
         📞 Yes, Call
@@ -186,51 +226,46 @@
 <section id="screen-calling" class="screen">
   <div class="calling-wrap">
 
-    <!-- Avatar + pulse ring -->
     <div class="avatar-ring">
       <div class="avatar-circle" id="calling-avatar">R</div>
       <div class="pulse-ring p1"></div>
       <div class="pulse-ring p2"></div>
+      <div class="pulse-ring p3"></div>
     </div>
 
-    <h2 id="calling-name" class="calling-name">Calling Ravi…</h2>
-    <p  id="calling-trade" class="calling-meta">AC mechanic</p>
-    <p  id="calling-phone" class="calling-meta">+91 98765 11111</p>
+    <h2 id="calling-name" class="calling-name">Calling…</h2>
+    <p  id="calling-trade" class="calling-meta"></p>
+    <p  id="calling-phone" class="calling-meta calling-phone"></p>
 
     <div class="call-status-pill" id="call-status-pill">
+      <span class="status-dot-sm"></span>
       <span id="call-status-text">Connecting…</span>
     </div>
 
-    <!-- Demo: open tradesman's phone in a new tab -->
     <a id="demo-link" href="#" target="_blank" rel="noopener" class="demo-link" style="display:none">
       Demo: open Ravi's phone ↗
     </a>
 
-    <!-- Live update when tradesman responds -->
     <div id="tradesman-responded" class="tradesman-responded" style="display:none"></div>
 
-    <!-- Script box (what FixCall is saying) -->
-    <div id="call-script-box" class="script-box" style="display:none">
-      <p class="script-label">FixCall is saying:</p>
-      <p id="call-script-text" class="script-text"></p>
+    <!-- Chat feed: script + reply as bubbles -->
+    <div class="chat-feed">
+      <div id="call-script-box" class="chat-bubble chat-left" style="display:none">
+        <span class="chat-label">FixCall</span>
+        <p id="call-script-text" class="chat-text"></p>
+      </div>
+
+      <div id="tradesman-reply" class="chat-bubble chat-right" style="display:none">
+        <span class="chat-label">Listening for reply…</span>
+        <p id="reply-transcript" class="chat-text" aria-live="polite"></p>
+      </div>
     </div>
 
-    <!-- Tradesman reply area -->
-    <div id="tradesman-reply" class="reply-box" style="display:none">
-      <p class="reply-label">
-        Listening for reply…
-        <span class="ta-label">பதில் கேக்குறேன்…</span>
-      </p>
-      <p id="reply-transcript" class="reply-text" aria-live="polite"></p>
-    </div>
-
-    <!-- Manual accept / decline buttons -->
     <div id="call-buttons" class="call-btns" style="display:none">
       <button id="btn-manual-accept" class="btn-accept">✓ Accept (morning)</button>
       <button id="btn-manual-decline" class="btn-decline">✗ Decline</button>
     </div>
 
-    <!-- Countdown timer -->
     <div id="call-timer" class="call-timer" style="display:none">
       Auto-decline in <span id="timer-display">20</span>s
     </div>
@@ -244,24 +279,28 @@
 <section id="screen-confirmed" class="screen">
   <div class="confirmed-wrap">
 
-    <div class="confirmed-tick">✅</div>
-    <h2 class="screen-title">
+    <div class="confirmed-tick-wrap">
+      <span class="confirmed-tick">✅</span>
+    </div>
+
+    <h2 class="screen-title confirmed-title">
       Job Booked!
       <span class="ta-label">வேலை Book ஆச்சு!</span>
     </h2>
 
-    <!-- WhatsApp-style bubble -->
     <div class="wa-bubble">
       <div class="wa-sender">FixCall</div>
       <p id="confirmed-message" class="wa-text"></p>
       <span id="confirmed-time" class="wa-time"></span>
     </div>
 
-    <button id="btn-new-request" class="btn-primary">
-      + New Request
-      <span class="ta-sub">புது கோரிக்கை</span>
-    </button>
-    <button id="btn-view-jobs" class="btn-secondary">View All Jobs</button>
+    <div class="confirmed-actions">
+      <button id="btn-new-request" class="btn-primary">
+        + New Request
+        <span class="ta-sub">புது கோரிக்கை</span>
+      </button>
+      <button id="btn-view-jobs" class="btn-secondary">View All Jobs</button>
+    </div>
 
   </div>
 </section>
@@ -302,13 +341,96 @@
   </div>
 </section>
 
-<!-- ============================================================
-     SCRIPTS
-============================================================ -->
+</div><!-- /.phone-frame -->
+
+<!-- Scripts -->
 <script src="js/data.js"></script>
 <script src="js/parser.js"></script>
 <script src="js/speech.js"></script>
 <script src="js/callSimulator.js"></script>
 <script src="js/app.js"></script>
+
+<!-- Visual enhancement: stepper, worker chip, trade icons — no logic changes -->
+<script>
+(function () {
+  // ── Progress stepper ──────────────────────────────────────
+  const STEP_MAP = {
+    'screen-listening': 'speak',
+    'screen-confirm':   'confirm',
+    'screen-calling':   'calling',
+    'screen-confirmed': 'booked'
+  };
+  const ORDER = ['speak', 'confirm', 'calling', 'booked'];
+  const stepper = document.getElementById('progress-stepper');
+
+  function updateStepper() {
+    const active = document.querySelector('.screen.active');
+    const step   = STEP_MAP[active && active.id];
+    if (!stepper) return;
+    if (!step) { stepper.style.display = 'none'; return; }
+    stepper.style.display = 'flex';
+    const idx = ORDER.indexOf(step);
+    stepper.querySelectorAll('.step').forEach(el => {
+      const i = ORDER.indexOf(el.dataset.step);
+      el.classList.toggle('step-active', i === idx);
+      el.classList.toggle('step-done',   i <  idx);
+    });
+    stepper.querySelectorAll('.step-line').forEach((ln, i) =>
+      ln.classList.toggle('step-line-done', i < idx));
+  }
+
+  document.querySelectorAll('.screen').forEach(s =>
+    new MutationObserver(updateStepper)
+      .observe(s, { attributes: true, attributeFilter: ['class'] })
+  );
+
+  // ── Worker chip ──────────────────────────────────────────
+  const cWorkerEl  = document.getElementById('c-worker');
+  const workerChip = document.getElementById('worker-chip');
+  const noMatchEl  = document.getElementById('worker-no-match');
+
+  function syncWorkerChip() {
+    const text  = (cWorkerEl && cWorkerEl.textContent) || '';
+    const match = text.match(/^(.+?)\s*\((.+?)\)$/);
+    if (match) {
+      document.getElementById('worker-chip-av').textContent    = match[1].trim()[0].toUpperCase();
+      document.getElementById('worker-chip-name').textContent  = match[1].trim();
+      document.getElementById('worker-chip-trade').textContent = match[2].trim();
+      if (workerChip) workerChip.style.display = 'flex';
+      if (noMatchEl)  noMatchEl.style.display  = 'none';
+    } else {
+      if (workerChip) workerChip.style.display = 'none';
+      if (noMatchEl) {
+        noMatchEl.textContent  = text;
+        noMatchEl.style.display = (text && text !== '—') ? 'inline' : 'none';
+      }
+    }
+  }
+
+  if (cWorkerEl)
+    new MutationObserver(syncWorkerChip)
+      .observe(cWorkerEl, { childList: true, characterData: true, subtree: true });
+
+  // ── Trade icons in job cards ─────────────────────────────
+  const ICONS = {
+    'AC mechanic':'❄️','Electrician':'⚡','Plumber':'🔧',
+    'Carpenter':'🪚','Housekeeping':'🧹','Security':'📡'
+  };
+
+  function decorateTrades(root) {
+    if (!root) return;
+    root.querySelectorAll('.jc-trade:not([data-di])').forEach(el => {
+      const icon = ICONS[el.textContent.trim()];
+      if (icon) { el.textContent = icon + ' ' + el.textContent.trim(); el.setAttribute('data-di','1'); }
+    });
+  }
+
+  ['jobs-by-building','jobs-list'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) new MutationObserver(() => decorateTrades(el)).observe(el, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
 </html>

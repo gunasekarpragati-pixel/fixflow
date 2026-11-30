@@ -7,11 +7,13 @@ const TRADE_KEYWORDS = {
   'AC mechanic':   ['ac', 'a.c', 'cooling', 'aagala', 'air condition', 'aircon',
                     'cold', 'chill', 'heat', 'ac mechanic', 'ac repair', 'ac not',
                     'aagathu', 'kuruchikala'],
-  'Electrician':   ['current ella', 'current ilaa', 'karant illa', 'karant',
+  'Electrician':   ['கரண்ட் இல்லை', 'கரண்ட்', 'இல்லை',
+                    'current ella', 'current ilaa', 'karant illa', 'karant',
                     'current', 'power', 'light', 'fan', 'switch', 'bulb', 'socket',
                     'wire', 'electric', 'short circuit', 'tripping', 'trip',
                     'fuse', 'voltage', 'shock', 'wireman'],
-  'Plumber':       ['thanni', 'water', 'leak', 'tap', 'pipe', 'paani', 'drain',
+  'Plumber':       ['தண்ணி', 'தண்ணீர்',
+                    'thanni', 'water', 'leak', 'tap', 'pipe', 'paani', 'drain',
                     'flush', 'toilet', 'bathroom', 'shower', 'pump', 'water leak',
                     'clog', 'blocked', 'overflow', 'pipeline', 'geyser'],
   'Carpenter':     ['door', 'cupboard', 'furniture', 'window', 'almirah', 'shelf',
@@ -36,6 +38,8 @@ const ISSUE_DESCRIPTIONS = {
   },
   'Electrician': {
     default: 'Electrical issue',
+    'கரண்ட் இல்லை': 'No power / current issue', 'கரண்ட்': 'No power / current issue',
+    'இல்லை': 'No power / current issue',
     'current ella': 'No power / current issue', 'current ilaa': 'No power / current issue',
     'karant illa': 'No power / current issue', karant: 'No power / current issue',
     current: 'No power / current issue', power: 'Power not working',
@@ -46,6 +50,7 @@ const ISSUE_DESCRIPTIONS = {
   },
   'Plumber': {
     default: 'Plumbing issue',
+    'தண்ணி': 'No water supply', 'தண்ணீர்': 'No water supply',
     thanni: 'No water supply', water: 'Water issue', leak: 'Water leaking',
     tap: 'Tap problem', pipe: 'Pipe issue', paani: 'No water supply',
     drain: 'Drain blocked', flush: 'Flush not working', toilet: 'Toilet blocked',
@@ -77,13 +82,15 @@ const ISSUE_DESCRIPTIONS = {
 
 const TIME_TOKENS = {
   today:    ['today', 'inniki', 'aaj', 'ippo', 'now', 'right now', 'immediately'],
-  tomorrow: ['tomorrow', 'naalaiku', 'nalaiku', 'nalaiki', 'kal', 'next day',
+  tomorrow: ['நாளைக்கு', 'நாளை',
+             'tomorrow', 'naalaiku', 'nalaiku', 'nalaiki', 'kal', 'next day',
              'naale', 'nale'],
   morning:  ['morning', 'subah', 'kalai', 'காலை', 'صبح'],
   evening:  ['evening', 'maalai', 'shaam', 'maalai', 'afternoon', 'sanje']
 };
 
 const URGENCY_TOKENS = [
+  'உடனே', 'உடனடியாக',
   'urgent', 'emergency', 'udane', 'jaldi', 'immediately', 'asap',
   'right now', 'now only', 'ipovey', 'ipove'
 ];
