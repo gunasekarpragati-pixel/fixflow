@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixCall – Team Phones</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F4F7F2; min-height: 100dvh; padding: 32px 20px;
+    }
+    .header {
+      text-align: center; margin-bottom: 32px;
+    }
+    .header h1 { font-size: 22px; font-weight: 800; color: #1B5E20; }
+    .header p  { font-size: 14px; color: #666; margin-top: 6px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px; max-width: 900px; margin: 0 auto;
+    }
+    .card {
+      background: #fff; border-radius: 16px;
+      padding: 20px 20px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #2E7D32; color: #fff;
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .name  { font-size: 18px; font-weight: 800; color: #1A1A1A; }
+    .meta  { font-size: 13px; color: #666; display: flex; flex-direction: column; gap: 2px; }
+    .buildings { font-size: 12px; color: #888; }
+    .open-btn {
+      margin-top: 8px;
+      display: block; text-align: center;
+      background: #2E7D32; color: #fff;
+      border-radius: 10px; padding: 10px 0;
+      font-size: 14px; font-weight: 700;
+      text-decoration: none;
+      transition: background .15s;
+    }
+    .open-btn:hover { background: #1B5E20; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔧 FixCall – Team Phones</h1>
+    <p>Open a team member's phone page for the demo. Keep the tab open — it will ring when a call comes in.</p>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="avatar">R</div>
+      <div class="name">Ravi</div>
+      <div class="meta">
+        <span>AC mechanic</span>
+        <span class="buildings">Adyar · Velachery · Thoraipakkam</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Ravi" target="_blank">📱 Open Ravi's phone</a>
+    </div>
+
+    <div class="card">
+      <div class="avatar">K</div>
+      <div class="name">Kumar</div>
+      <div class="meta">
+        <span>Electrician</span>
+        <span class="buildings">Adyar · Velachery · Thoraipakkam</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Kumar" target="_blank">📱 Open Kumar's phone</a>
+    </div>
+
+    <div class="card">
+      <div class="avatar">S</div>
+      <div class="name">Selvam</div>
+      <div class="meta">
+        <span>Plumber</span>
+        <span class="buildings">Adyar · Velachery</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Selvam" target="_blank">📱 Open Selvam's phone</a>
+    </div>
+
+    <div class="card">
+      <div class="avatar">L</div>
+      <div class="name">Lakshmi</div>
+      <div class="meta">
+        <span>Housekeeping</span>
+        <span class="buildings">Adyar · Thoraipakkam</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Lakshmi" target="_blank">📱 Open Lakshmi's phone</a>
+    </div>
+
+    <div class="card">
+      <div class="avatar">M</div>
+      <div class="name">Murugan</div>
+      <div class="meta">
+        <span>Carpenter</span>
+        <span class="buildings">Velachery · Thoraipakkam</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Murugan" target="_blank">📱 Open Murugan's phone</a>
+    </div>
+
+    <div class="card">
+      <div class="avatar">A</div>
+      <div class="name">Arjun</div>
+      <div class="meta">
+        <span>Security</span>
+        <span class="buildings">Adyar · Velachery · Thoraipakkam</span>
+      </div>
+      <a class="open-btn" href="/tradesman?name=Arjun" target="_blank">📱 Open Arjun's phone</a>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FixCall – Incoming Call</title>
+  <link rel="stylesheet" href="css/tradesman.css">
+</head>
+<body>
+
+<!-- ============================================================
+     STATE: LOADING
+============================================================ -->
+<div id="state-loading" class="state">
+  <div class="loader-ring"></div>
+  <p class="loader-text">Looking for your call…</p>
+</div>
+
+<!-- ============================================================
+     STATE: STANDBY – waiting for a call to come in
+============================================================ -->
+<div id="state-standby" class="state" style="display:none">
+  <div class="standby-screen">
+    <div class="standby-phone">📱</div>
+    <h2 class="standby-name" id="standby-name"></h2>
+    <p class="standby-label">Waiting for FixCall…</p>
+    <p class="standby-hint">Keep this tab open. You'll hear the call when it comes in.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     STATE: RINGING – phone receiving a call
+============================================================ -->
+<div id="state-ringing" class="state" style="display:none">
+  <div class="phone-screen">
+
+    <div class="incoming-label">Incoming call</div>
+
+    <div class="caller-avatar">FC</div>
+    <div class="caller-name">FixCall</div>
+    <div class="caller-sub" id="caller-sub">on behalf of the owner</div>
+
+    <div class="worker-greeting" id="worker-greeting">Hello!</div>
+
+    <div class="ring-actions">
+      <div class="ring-action-col">
+        <button id="btn-decline-ring" class="ring-btn ring-decline" aria-label="Decline">
+          <span class="ring-icon">📵</span>
+        </button>
+        <span class="ring-label">Decline</span>
+      </div>
+      <div class="ring-action-col">
+        <button id="btn-answer" class="ring-btn ring-answer" aria-label="Answer">
+          <span class="ring-icon">📞</span>
+        </button>
+        <span class="ring-label">Answer</span>
+      </div>
+    </div>
+
+    <div class="ring-timeout-bar">
+      <div id="ring-timeout-fill" class="ring-timeout-fill"></div>
+    </div>
+    <p class="ring-timeout-label" id="ring-timeout-label">Auto-declining in <span id="ring-countdown">30</span>s</p>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     STATE: ACTIVE CALL – voice-only flow
+============================================================ -->
+<div id="state-active" class="state" style="display:none">
+  <div class="active-screen">
+
+    <div class="active-header">
+      <div class="active-status-dot"></div>
+      <span id="active-worker-name" class="active-worker-name"></span>
+      <span class="active-status-label">Connected · FixCall</span>
+    </div>
+
+    <div class="voice-card">
+      <div id="voice-icon" class="voice-icon">🔊</div>
+      <p id="voice-label" class="voice-label">Connecting…</p>
+      <p id="voice-heard" class="voice-heard"></p>
+    </div>
+
+    <!-- Shown after 2 failed mic attempts -->
+    <div id="fallback-card" class="fallback-card" style="display:none">
+      <p class="fallback-hint">Mic not working. Type your reply:</p>
+      <input type="text" id="fallback-time"  class="text-input" placeholder="Time (e.g. 10 am, 10 mani)">
+      <input type="text" id="fallback-price" class="text-input" placeholder="Price in Rs (e.g. 500)">
+      <div class="respond-btns">
+        <button id="btn-fallback-accept"  class="respond-btn respond-accept">✓ Accept</button>
+        <button id="btn-fallback-decline" class="respond-btn respond-decline">✗ Decline</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     STATE: DONE
+============================================================ -->
+<div id="state-done" class="state" style="display:none">
+  <div class="done-screen">
+    <div id="done-icon" class="done-icon">✅</div>
+    <p id="done-message" class="done-message"></p>
+    <p class="done-hint">You can close this tab.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     STATE: ERROR
+============================================================ -->
+<div id="state-error" class="state" style="display:none">
+  <div class="done-screen">
+    <div class="done-icon">⚠️</div>
+    <p id="error-message" class="done-message">Something went wrong.</p>
+    <p class="done-hint">Ask the owner to resend the call link.</p>
+  </div>
+</div>
+
+<script src="js/tradesman.js"></script>
+</body>
+</html>

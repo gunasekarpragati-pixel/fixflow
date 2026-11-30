@@ -1,0 +1,12 @@
+{
+  "name": "fixcall",
+  "version": "1.0.0",
+  "description": "Voice-first maintenance assistant for rental property owners in India",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

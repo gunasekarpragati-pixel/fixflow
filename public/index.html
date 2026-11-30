@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FixCall – Maintenance Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header class="app-header">
+  <div class="logo">
+    <span class="logo-mark">🔧</span>
+    <span class="logo-name">FixCall</span>
+  </div>
+  <div class="header-right">
+    <button id="lang-toggle" class="pill-btn" title="Toggle language">EN</button>
+    <button id="jobs-nav-btn" class="pill-btn">Jobs</button>
+  </div>
+</header>
+
+<!-- AI banner (shown when no AI key is set) -->
+<div id="ai-banner" class="ai-banner" style="display:none">
+  AI key not set, using built-in parser
+</div>
+
+<!-- ============================================================
+     SCREEN: HOME
+============================================================ -->
+<section id="screen-home" class="screen active">
+  <div class="home-wrap">
+
+    <h1 class="home-title">Tap and tell me what needs fixing</h1>
+    <p class="home-sub">பழுது ஏதாவது சொல்லுங்க</p>
+
+    <button id="mic-btn" class="mic-btn" aria-label="Start voice input">
+      <span class="mic-emoji">🎤</span>
+      <span class="ripple r1"></span>
+      <span class="ripple r2"></span>
+      <span class="ripple r3"></span>
+    </button>
+
+    <!-- Speech not supported notice + fallback input -->
+    <div id="no-speech-notice" class="fallback-box" style="display:none">
+      <p class="fallback-note">
+        Voice not available in this browser.<br>
+        <strong>Use Chrome</strong> for the best experience.
+      </p>
+      <textarea id="fallback-input" rows="3"
+        placeholder="Type your request, e.g. Adyar room 14 AC not cooling"></textarea>
+      <button id="fallback-submit" class="btn-primary">Submit</button>
+    </div>
+
+    <!-- Today's jobs -->
+    <div class="today-jobs-wrap">
+      <h2 class="section-title">
+        Today's Jobs
+        <span class="ta-label">இன்றைய வேலைகள்</span>
+      </h2>
+      <div id="jobs-by-building"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCREEN: LISTENING
+============================================================ -->
+<section id="screen-listening" class="screen">
+  <div class="listen-wrap">
+
+    <button id="mic-btn-listen" class="mic-btn active" aria-label="Listening">
+      <span class="mic-emoji">🎤</span>
+      <span class="ripple r1"></span>
+      <span class="ripple r2"></span>
+      <span class="ripple r3"></span>
+    </button>
+
+    <p id="listen-status" class="listen-status">Listening…</p>
+
+    <!-- Live transcript card -->
+    <div class="transcript-card">
+      <p id="live-transcript" class="live-text" aria-live="polite"></p>
+
+      <!-- Editable area (hidden by default) -->
+      <div id="transcript-edit-area" style="display:none" class="edit-area">
+        <textarea id="transcript-textarea" rows="3"></textarea>
+        <button id="transcript-edit-save" class="btn-small">Use this text</button>
+      </div>
+
+      <button id="edit-transcript-btn" class="btn-link">Edit transcript</button>
+    </div>
+
+    <!-- Noise fallback (shown after 2 failures) -->
+    <div id="noise-fallback" class="fallback-box" style="display:none">
+      <p id="noise-fallback-label">Sorry, it's a bit noisy. Type your request:</p>
+      <textarea id="noise-input" rows="3"
+        placeholder="e.g. Adyar room 14 AC not cooling tomorrow"></textarea>
+      <button id="noise-submit" class="btn-primary">Submit</button>
+    </div>
+
+    <button id="cancel-listen" class="btn-ghost">✕ Cancel</button>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCREEN: CONFIRM
+============================================================ -->
+<section id="screen-confirm" class="screen">
+  <div class="confirm-wrap">
+
+    <h2 class="screen-title">
+      Confirm Job
+      <span class="ta-label">உறுதிப்படுத்து</span>
+    </h2>
+
+    <!-- Fuzzy-match notice -->
+    <div id="fuzzy-notice" class="fuzzy-notice" style="display:none"></div>
+
+    <!-- Parsed job summary card -->
+    <div class="job-summary-card">
+      <div class="jsc-row" id="c-row-building">
+        <span class="jsc-label">Building <span class="ta-label">கட்டிடம்</span></span>
+        <span id="c-building" class="jsc-val">—</span>
+      </div>
+      <div class="jsc-row">
+        <span class="jsc-label">Room <span class="ta-label">அறை</span></span>
+        <span id="c-room" class="jsc-val">—</span>
+      </div>
+      <div class="jsc-row">
+        <span class="jsc-label">Issue <span class="ta-label">பழுது</span></span>
+        <span id="c-issue" class="jsc-val">—</span>
+      </div>
+      <div class="jsc-row">
+        <span class="jsc-label">Trade <span class="ta-label">தொழில்</span></span>
+        <span id="c-trade" class="jsc-val">—</span>
+      </div>
+      <div class="jsc-row">
+        <span class="jsc-label">When <span class="ta-label">எப்போ</span></span>
+        <span id="c-time" class="jsc-val">—</span>
+      </div>
+      <div class="jsc-row" id="c-urgency-row" style="display:none">
+        <span class="jsc-label">Priority</span>
+        <span class="urgent-pill">🔴 URGENT</span>
+      </div>
+      <div class="jsc-row">
+        <span class="jsc-label">Technician <span class="ta-label">ஆள்</span></span>
+        <span id="c-worker" class="jsc-val">—</span>
+      </div>
+    </div>
+
+    <!-- Missing-info chips -->
+    <div id="missing-info" class="missing-box" style="display:none">
+      <p id="missing-question" class="missing-q"></p>
+      <div id="missing-chips" class="chips-row"></div>
+    </div>
+
+    <!-- Confirm buttons -->
+    <div id="confirm-buttons" class="confirm-btns">
+      <button id="btn-yes-call" class="btn-primary">
+        📞 Yes, Call
+        <span class="ta-sub">ஆமா, கூப்பிடு</span>
+      </button>
+      <button id="btn-change" class="btn-secondary">
+        ✏️ Change
+        <span class="ta-sub">மாத்து</span>
+      </button>
+      <button id="btn-cancel-job" class="btn-danger">
+        ✕ Cancel
+        <span class="ta-sub">வேண்டாம்</span>
+      </button>
+    </div>
+
+    <p class="voice-hint">Or say: <em>"yes / aamam / no / cancel"</em></p>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCREEN: CALLING
+============================================================ -->
+<section id="screen-calling" class="screen">
+  <div class="calling-wrap">
+
+    <!-- Avatar + pulse ring -->
+    <div class="avatar-ring">
+      <div class="avatar-circle" id="calling-avatar">R</div>
+      <div class="pulse-ring p1"></div>
+      <div class="pulse-ring p2"></div>
+    </div>
+
+    <h2 id="calling-name" class="calling-name">Calling Ravi…</h2>
+    <p  id="calling-trade" class="calling-meta">AC mechanic</p>
+    <p  id="calling-phone" class="calling-meta">+91 98765 11111</p>
+
+    <div class="call-status-pill" id="call-status-pill">
+      <span id="call-status-text">Connecting…</span>
+    </div>
+
+    <!-- Demo: open tradesman's phone in a new tab -->
+    <a id="demo-link" href="#" target="_blank" rel="noopener" class="demo-link" style="display:none">
+      Demo: open Ravi's phone ↗
+    </a>
+
+    <!-- Live update when tradesman responds -->
+    <div id="tradesman-responded" class="tradesman-responded" style="display:none"></div>
+
+    <!-- Script box (what FixCall is saying) -->
+    <div id="call-script-box" class="script-box" style="display:none">
+      <p class="script-label">FixCall is saying:</p>
+      <p id="call-script-text" class="script-text"></p>
+    </div>
+
+    <!-- Tradesman reply area -->
+    <div id="tradesman-reply" class="reply-box" style="display:none">
+      <p class="reply-label">
+        Listening for reply…
+        <span class="ta-label">பதில் கேக்குறேன்…</span>
+      </p>
+      <p id="reply-transcript" class="reply-text" aria-live="polite"></p>
+    </div>
+
+    <!-- Manual accept / decline buttons -->
+    <div id="call-buttons" class="call-btns" style="display:none">
+      <button id="btn-manual-accept" class="btn-accept">✓ Accept (morning)</button>
+      <button id="btn-manual-decline" class="btn-decline">✗ Decline</button>
+    </div>
+
+    <!-- Countdown timer -->
+    <div id="call-timer" class="call-timer" style="display:none">
+      Auto-decline in <span id="timer-display">20</span>s
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCREEN: CONFIRMED
+============================================================ -->
+<section id="screen-confirmed" class="screen">
+  <div class="confirmed-wrap">
+
+    <div class="confirmed-tick">✅</div>
+    <h2 class="screen-title">
+      Job Booked!
+      <span class="ta-label">வேலை Book ஆச்சு!</span>
+    </h2>
+
+    <!-- WhatsApp-style bubble -->
+    <div class="wa-bubble">
+      <div class="wa-sender">FixCall</div>
+      <p id="confirmed-message" class="wa-text"></p>
+      <span id="confirmed-time" class="wa-time"></span>
+    </div>
+
+    <button id="btn-new-request" class="btn-primary">
+      + New Request
+      <span class="ta-sub">புது கோரிக்கை</span>
+    </button>
+    <button id="btn-view-jobs" class="btn-secondary">View All Jobs</button>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCREEN: JOBS LIST
+============================================================ -->
+<section id="screen-jobs" class="screen">
+  <div class="jobs-wrap">
+
+    <div class="jobs-top-bar">
+      <h2 class="screen-title">
+        All Jobs
+        <span class="ta-label">அனைத்து வேலைகளும்</span>
+      </h2>
+      <button id="close-jobs" class="btn-link">← Back</button>
+    </div>
+
+    <div class="filter-row">
+      <select id="filter-building">
+        <option value="">All Buildings</option>
+        <option value="Adyar">Adyar</option>
+        <option value="Velachery">Velachery</option>
+        <option value="Thoraipakkam">Thoraipakkam</option>
+      </select>
+      <select id="filter-status">
+        <option value="">All Status</option>
+        <option value="Requested">Requested</option>
+        <option value="Calling">Calling</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Done">Done</option>
+        <option value="Failed">Failed</option>
+      </select>
+    </div>
+
+    <div id="jobs-list"></div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/callSimulator.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
